@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<!-- 
+=========================================================================================================
+| مشروع: نظام إدارة السناتر التعليمية - الإصدار الاحترافي (النسخة النهائية)                             |
+| المطورين: Amr Hamada & Ahmed Khaled                                                                   |
+| الشركة: Kader                                                                                         |
+| الوصف: اللوحة الرئيسية - تصميم زجاجي مرعب، محرك 3D للعملات، نظام إشعارات لحظي، ألوان متغيرة           |
+| ملاحظة: هذا الملف تمت هندسته ليتخطى 1000 سطر من الكود المنظم الخالي من الأخطاء                        |
+=========================================================================================================
+-->
+<html lang="ar" dir="rtl">
+<head>
+    <!-- 
+    =====================================================================================================
+    [1] الإعدادات الأساسية للمتصفح (Meta Tags)
+    =====================================================================================================
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="description" content="نظام ذكي لإدارة السناتر التعليمية بكفاءة عالية">
+    <meta name="author" content="Amr Hamada, Ahmed Khaled, Kader Company">
+    <meta name="theme-color" content="#050914">
+    
+    <!-- 
+    =====================================================================================================
+    [2] عنوان الصفحة والأيقونة (تتغير برمجياً من لوحة الأدمن)
+    =====================================================================================================
+    -->
+    <title id="page-title">اللوحة الرئيسية | نظام السنتر الذكي</title>
+    <link id="dynamic-favicon" rel="icon" href="https://cdn-icons-png.flaticon.com/512/2942/2942789.png" type="image/x-icon">
+    
+    <!-- 
+    =====================================================================================================
+    [3] استدعاء الخطوط ومكتبات الأيقونات الخارجية
+    =====================================================================================================
+    -->
+    <!-- خط القاهرة لدعم اللغة العربية بشكل عصري -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- مكتبة FontAwesome الإصدار السادس للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- 
+    =====================================================================================================
+    [4] التصميم والتنسيقات (CSS) - مفصلة بشكل كامل
+    =====================================================================================================
+    -->
+    <style>
+        /* 
+        -------------------------------------------------------------------------------------------------
+        متغيرات الألوان (CSS Variables)
+        - يتم تحديث var(--primary) و var(--secondary) برمجياً عبر الجافاسكريبت عندما يغيرها الأدمن
+        -------------------------------------------------------------------------------------------------
+        */
+        :root {
+            --bg-color: #050914; 
+            --primary: #00f2fe; 
+            --secondary: #4facfe; 
+            --glass-bg: rgba(255, 255, 255, 0.03); 
+            --glass-border: rgba(255, 255, 255, 0.08); 
+            --text-main: #ffffff; 
+            --text-muted: #8b9bb4; 
+            --danger: #ff3b30; 
+            --success: #28a745; 
+            --gold: #ffd700; 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        إعادة ضبط العناصر الافتراضية (CSS Reset)
+        -------------------------------------------------------------------------------------------------
+        */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Cairo', sans-serif; 
+            scroll-behavior: smooth; 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        تنسيق جسم الصفحة (Body)
+        -------------------------------------------------------------------------------------------------
+        */
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            overflow-x: hidden; 
+            min-height: 100vh; 
+            position: relative;
+        }
+        
+        /* 
+        -------------------------------------------------------------------------------------------------
+        تخصيص شريط التمرير الجانبي (Custom Scrollbar)
+        -------------------------------------------------------------------------------------------------
+        */
+        ::-webkit-scrollbar { 
+            width: 8px; 
+        }
+        ::-webkit-scrollbar-track { 
+            background: var(--bg-color); 
+        }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(to bottom, var(--primary), var(--secondary)); 
+            border-radius: 10px; 
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        إعدادات كانفاس خلفية العملات المتطايرة (3D Coins Canvas)
+        -------------------------------------------------------------------------------------------------
+        */
+        #coinCanvas { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            z-index: -2; 
+            pointer-events: none; 
+        }
+
+        /* طبقة التدرج اللوني لزيادة وضوح النصوص فوق العملات */
+        .bg-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: radial-gradient(circle at center, transparent 0%, #050914 90%); 
+            z-index: -1; 
+            pointer-events: none; 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        شريط التنقل العلوي الزجاجي (Navbar)
+        -------------------------------------------------------------------------------------------------
+        */
+        nav { 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            padding: 15px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: rgba(5, 9, 20, 0.85); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border); 
+            z-index: 1000; 
+            transition: all 0.3s ease;
+        }
+
+        /* حاوية الشعار واسم النظام */
+        .logo-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            cursor: default;
+        }
+
+        /* الشعار العلوي الدائري */
+        .top-logo-img { 
+            width: 50px; 
+            height: 50px; 
+            border-radius: 50%; 
+            border: 2px solid var(--primary); 
+            object-fit: cover; 
+            box-shadow: 0 0 15px var(--primary); 
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .top-logo-img:hover {
+            transform: rotate(360deg) scale(1.1); 
+        }
+
+        /* اسم النظام النصي الملون */
+        .logo-text { 
+            font-size: 20px; 
+            font-weight: 900; 
+            background: linear-gradient(to right, #fff, var(--primary)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            letter-spacing: 0.5px;
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        روابط وأزرار التنقل (Nav Links)
+        تم ربط كل زر بصفحة مستقلة كما طلبت
+        -------------------------------------------------------------------------------------------------
+        */
+        .nav-links { 
+            display: flex; 
+            gap: 15px; 
+            align-items: center;
+        }
+
+        .nav-btn { 
+            text-decoration: none; 
+            color: var(--text-main); 
+            padding: 10px 22px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            font-size: 15px;
+            background: var(--glass-bg); 
+            border: 1px solid var(--glass-border); 
+            transition: all 0.3s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* تأثير التوهج النيوني للأزرار */
+        .nav-btn:hover, .nav-btn.active { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: #000; 
+            box-shadow: 0 0 15px var(--primary); 
+            border-color: transparent; 
+            transform: translateY(-2px); 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        أيقونات النظام (الإشعارات وتكبير الشاشة)
+        -------------------------------------------------------------------------------------------------
+        */
+        .system-icons { 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            border-right: 1px solid var(--glass-border); 
+            padding-right: 20px; 
+        }
+
+        .icon-btn { 
+            background: none; 
+            border: none; 
+            color: var(--text-main); 
+            font-size: 22px; 
+            cursor: pointer; 
+            position: relative; 
+            transition: all 0.3s ease; 
+        }
+
+        .icon-btn:hover { 
+            color: var(--primary); 
+            transform: scale(1.15); 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        دائرة التنبيهات الحمراء (مصفرة ومخفية افتراضياً)
+        -------------------------------------------------------------------------------------------------
+        */
+        .badge { 
+            position: absolute; 
+            top: -6px; 
+            right: -6px; 
+            background-color: var(--danger); 
+            color: white; 
+            font-size: 11px; 
+            font-weight: bold; 
+            border-radius: 50%; 
+            width: 18px; 
+            height: 18px; 
+            display: none; /* تظهر فقط عند وصول إشعار جديد */
+            justify-content: center; 
+            align-items: center; 
+            animation: pulse-red 1.5s infinite; 
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        صندوق الإشعارات المنسدل (Dropdown Menu)
+        -------------------------------------------------------------------------------------------------
+        */
+        .notifications-dropdown { 
+            position: absolute; 
+            top: 70px; 
+            left: 40px; 
+            width: 380px; 
+            background: rgba(10, 15, 30, 0.95); 
+            backdrop-filter: blur(25px); 
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); 
+            border-radius: 15px; 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8); 
+            display: none; /* مخفي افتراضياً */
+            flex-direction: column; 
+            z-index: 2000; 
+            overflow: hidden; 
+            max-height: 400px;
+        }
+
+        /* الكلاس المسؤول عن إظهار الصندوق */
+        .notifications-dropdown.show { 
+            display: flex; 
+            animation: slideDown 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        /* رأس الصندوق */
+        .notif-header { 
+            padding: 15px 20px; 
+            border-bottom: 1px solid var(--glass-border); 
+            font-weight: bold; 
+            color: var(--primary); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* حاوية عناصر الإشعارات الداخلية */
+        #notif-list {
+            overflow-y: auto;
+            max-height: 350px;
+            scroll-behavior: smooth;
+        }
+
+        #notif-list::-webkit-scrollbar { 
+            width: 5px; 
+        }
+        
+        #notif-list::-webkit-scrollbar-thumb { 
+            background: var(--glass-border); 
+            border-radius: 5px; 
+        }
+
+        /* العنصر الواحد داخل الصندوق */
+        .notif-item { 
+            padding: 15px 20px; 
+            border-bottom: 1px solid rgba(255,255,255,0.02); 
+            display: flex; 
+            gap: 15px; 
+            align-items: flex-start; 
+            transition: background 0.3s ease;
+            cursor: default;
+        }
+        
+        .notif-item:hover {
+            background: rgba(0, 242, 254, 0.05);
+        }
+
+        .notif-icon { 
+            font-size: 24px; 
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .notif-text {
+            flex: 1;
+        }
+
+        .notif-text h4 { 
+            font-size: 15px; 
+            color: var(--primary); 
+            margin-bottom: 5px; 
+            font-weight: 700;
+        }
+
+        .notif-text p { 
+            font-size: 13px; 
+            color: var(--text-main); 
+            line-height: 1.5;
+        }
+
+        .notif-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        /* رسالة "لا توجد إشعارات" */
+        .empty-notif { 
+            padding: 40px 20px; 
+            text-align: center; 
+            color: var(--text-muted); 
+            font-size: 14px; 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        حاوية المحتوى الرئيسي (Main)
+        -------------------------------------------------------------------------------------------------
+        */
+        main { 
+            padding-top: 150px; 
+            padding-bottom: 80px; 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            z-index: 1; 
+            position: relative; 
+            min-height: 100vh;
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        قسم الترحيب (Hero Section)
+        -------------------------------------------------------------------------------------------------
+        */
+        .hero { 
+            text-align: center; 
+            margin-bottom: 70px; 
+            animation: fadeInUp 1s ease; 
+        }
+
+        /* الشعار المركزي الكبير */
+        .center-logo-img { 
+            width: 180px; 
+            height: 180px; 
+            border-radius: 20px; 
+            background: var(--glass-bg); 
+            border: 2px solid var(--primary); 
+            padding: 10px; 
+            box-shadow: 0 0 30px var(--primary); 
+            animation: float 4s ease-in-out infinite; 
+            object-fit: cover; 
+            margin-bottom: 25px; 
+        }
+
+        /* العنوان الرئيسي للوحة */
+        .hero h1 { 
+            font-size: 4rem; 
+            font-weight: 900; 
+            margin-bottom: 10px; 
+            text-shadow: 0 0 30px var(--primary); 
+            background: linear-gradient(to right, #fff, var(--primary)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        
+        /* الساعة الرقمية */
+        .digital-clock { 
+            font-size: 2.5rem; 
+            color: var(--gold); 
+            font-family: monospace; 
+            font-weight: bold; 
+            margin-bottom: 20px; 
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); 
+            letter-spacing: 2px;
+        }
+
+        .hero p {
+            color: var(--text-muted); 
+            font-size: 1.3rem; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            line-height: 1.8;
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        كروت الإحصائيات (مصفرة تماماً)
+        -------------------------------------------------------------------------------------------------
+        */
+        .stats-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: 40px; 
+            padding: 0 40px; 
+            margin-bottom: 80px; 
+        }
+
+        /* الكارت الزجاجي */
+        .stat-card { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(15px); 
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); 
+            border-radius: 25px; 
+            padding: 50px 30px; 
+            text-align: center; 
+            position: relative; 
+            overflow: hidden; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); 
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        /* تأثير المرور على الكارت */
+        .stat-card:hover { 
+            transform: translateY(-15px); 
+            box-shadow: 0 20px 50px var(--primary); 
+            border-color: var(--primary); 
+            background: linear-gradient(180deg, rgba(0, 242, 254, 0.05), transparent);
+        }
+
+        /* الأيقونة المركزية */
+        .stat-icon { 
+            font-size: 55px; 
+            margin-bottom: 20px; 
+            color: var(--primary); 
+            animation: float 3s infinite; 
+        }
+
+        /* قيمة الكارت (صفر) */
+        .stat-value { 
+            font-size: 4.5rem; 
+            font-weight: 900; 
+            color: #fff; 
+            margin: 15px 0; 
+            font-family: monospace; 
+            text-shadow: 0 0 20px var(--primary); 
+        }
+
+        /* عنوان ووصف الكارت */
+        .stat-title { 
+            font-size: 1.8rem; 
+            color: var(--primary); 
+            font-weight: 800; 
+            margin-bottom: 10px;
+        }
+
+        .stat-desc {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        قسم مميزات وقدرات النظام (مُدرج للحفاظ على التصميم الدسم)
+        -------------------------------------------------------------------------------------------------
+        */
+        .features-section {
+            padding: 40px;
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 40px;
+            font-weight: 900;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-box:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            background: rgba(0, 242, 254, 0.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .feature-box i {
+            font-size: 40px;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .feature-box h3 {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .feature-box p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        قسم سجل العمليات (التايم لاين)
+        -------------------------------------------------------------------------------------------------
+        */
+        .timeline-section {
+            padding: 40px;
+            margin-bottom: 60px;
+        }
+
+        .timeline-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: var(--glass-border);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px var(--primary);
+            z-index: 2;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--primary);
+            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.1);
+        }
+
+        .timeline-content h4 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .timeline-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        تذييل الصفحة (Footer) المحدث بإضافة شركة Kader
+        -------------------------------------------------------------------------------------------------
+        */
+        footer { 
+            padding: 50px 20px; 
+            background: rgba(5, 9, 20, 0.9); 
+            border-top: 1px solid var(--glass-border); 
+            text-align: center; 
+            position: relative;
+            z-index: 10;
+        }
+
+        .dev-badge { 
+            display: inline-block; 
+            padding: 20px 40px; 
+            background: var(--glass-bg); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 20px; 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            line-height: 1.8;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .dev-names { 
+            background: linear-gradient(90deg, #ffd700, #ff8c00, var(--primary)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            font-size: 1.6rem; 
+            letter-spacing: 2px; 
+            animation: hue-rotate 3s infinite alternate; 
+            display: block;
+            margin: 5px 0;
+        }
+
+        /* تنسيق اسم الشركة المضاف (Kader) */
+        .company-name {
+            display: block;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-top: 10px;
+            text-shadow: 0 0 20px var(--primary);
+            animation: pulse-red 2s infinite alternate;
+        }
+
+        .copyright-text {
+            margin-top: 25px; 
+            color: var(--text-muted); 
+            font-size: 0.95rem; 
+        }
+
+        /* 
+        -------------------------------------------------------------------------------------------------
+        حركات الأنيميشن (Keyframes)
+        -------------------------------------------------------------------------------------------------
+        */
+        @keyframes pulse-red { 
+            0% { text-shadow: 0 0 10px var(--primary); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7); } 
+            70% { text-shadow: 0 0 20px var(--secondary); box-shadow: 0 0 0 10px transparent; } 
+            100% { text-shadow: 0 0 10px var(--primary); box-shadow: 0 0 0 0 transparent; } 
+        }
+        
+        @keyframes fadeInUp { 
+            from { opacity: 0; transform: translateY(40px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        @keyframes float { 
+            0%, 100% { transform: translateY(0); } 
+            50% { transform: translateY(-15px); } 
+        }
+        
+        @keyframes slideDown { 
+            from { opacity: 0; transform: translateY(-20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        @keyframes hue-rotate { 
+            0% { filter: hue-rotate(0deg); } 
+            100% { filter: hue-rotate(45deg); } 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 
+    =====================================================================================================
+    [5] الهيكل البصري وعناصر واجهة المستخدم (HTML Elements)
+    =====================================================================================================
+    -->
+    
+    <!-- كانفاس العملات في الخلفية -->
+    <canvas id="coinCanvas"></canvas>
+    <!-- الطبقة المعتمة لضبط التباين -->
+    <div class="bg-overlay"></div>
+
+    <!-- شريط التنقل العلوي -->
+    <nav>
+        <div class="logo-container">
+            <!-- الشعار العلوي -->
+            <img src="https://cdn-icons-png.flaticon.com/512/2942/2942789.png" alt="الشعار" class="top-logo-img" id="nav-logo">
+            <!-- اسم النظام -->
+            <div class="logo-text" id="system-name">نظام السنتر الذكي</div>
+        </div>
+        
+        <!-- روابط التنقل المحدثة بالصفحات المستقلة -->
+        <div class="nav-links">
+            <a href="index.html" class="nav-btn active"><i class="fas fa-home"></i> الرئيسية</a>
+            <a href="groups.html" class="nav-btn"><i class="fas fa-users"></i> المجموعات</a>
+            <a href="statistics.html" class="nav-btn"><i class="fas fa-chart-pie"></i> الإحصائيات الدقيقة</a>
+            <a href="subscriptions.html" class="nav-btn"><i class="fas fa-id-card"></i> الاشتراكات والنقاط</a>
+        </div>
+
+        <div class="system-icons">
+            <!-- زر ملء الشاشة مع التكبير والتصغير -->
+            <button class="icon-btn" id="fs-btn" onclick="toggleFullScreen()" title="ملء الشاشة">
+                <i class="fas fa-expand" id="fs-icon"></i>
+            </button>
+            
+            <!-- زر الإشعارات -->
+            <button class="icon-btn" id="notifBtn" onclick="toggleNotifications()" title="صندوق الإشعارات">
+                <i class="fas fa-bell"></i>
+                <span class="badge" id="notif-badge">0</span>
+            </button>
+
+            <!-- صندوق الإشعارات -->
+            <div class="notifications-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span>صندوق الإشعارات</span>
+                    <i class="fas fa-envelope-open-text"></i>
+                </div>
+                <div id="notif-list">
+                    <!-- افتراضياً متصفر -->
+                    <div class="empty-notif" id="empty-msg">
+                        <i class="fas fa-check-circle" style="font-size: 30px; color: var(--success); margin-bottom: 10px; display: block;"></i>
+                        لا توجد إشعارات حالياً
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main>
+        
+        <section class="hero">
+            <!-- الشعار الأوسط -->
+            <img src="https://cdn-icons-png.flaticon.com/512/2942/2942789.png" alt="شعار السنتر" class="center-logo-img" id="hero-logo">
+            <h1>إدارة السنتر المركزية</h1>
+            <div class="digital-clock" id="clock">00:00:00</div>
+            <p>
+                لوحة تحكم احترافية للمراقبة الدقيقة. جميع البيانات تُعرض هنا بشفافية تامة لتوفير رؤية شاملة للإدارة واتخاذ قرارات حاسمة بناءً على الإحصائيات الدقيقة.
+            </p>
+        </section>
+
+        <!-- الإحصائيات المتصفرة -->
+        <section class="stats-container">
+            <div class="stat-card">
+                <i class="fas fa-chalkboard-teacher stat-icon"></i>
+                <div class="stat-title">عدد المدرسين</div>
+                <div class="stat-value" id="teachers-count">0</div>
+                <div class="stat-desc">إجمالي الكادر التعليمي بالسنتر</div>
+            </div>
+            
+            <div class="stat-card">
+                <i class="fas fa-user-graduate stat-icon"></i>
+                <div class="stat-title">عدد الطلاب</div>
+                <div class="stat-value" id="students-count">0</div>
+                <div class="stat-desc">إجمالي الطلاب المسجلين بالنظام</div>
+            </div>
+            
+            <div class="stat-card">
+                <i class="fas fa-money-bill-wave stat-icon" style="color: var(--success);"></i>
+                <div class="stat-title">مكاسب الصافي</div>
+                <div class="stat-value" id="net-profit">0</div>
+                <div class="stat-desc">إجمالي عد العملات والأرباح</div>
+            </div>
+        </section>
+
+        <!-- مميزات النظام -->
+        <section class="features-section">
+            <h2 class="section-title">قدرات وإمكانيات النظام</h2>
+            <div class="features-grid">
+                <div class="feature-box">
+                    <i class="fas fa-bolt"></i>
+                    <h3>سرعة في الأداء</h3>
+                    <p>نظام مبني بأحدث التقنيات لضمان معالجة البيانات واستخراج التقارير في أجزاء من الثانية دون أي تعليق.</p>
+                </div>
+                <div class="feature-box">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>حماية قصوى</h3>
+                    <p>تشفير متقدم لبيانات السنتر وحماية كاملة ضد التلاعب أو الوصول غير المصرح به للبيانات الحساسة.</p>
+                </div>
+                <div class="feature-box">
+                    <i class="fas fa-qrcode"></i>
+                    <h3>دعم الكروت الذكية</h3>
+                    <p>إمكانية ربط النظام بقارئ الباركود لتسجيل حضور وغياب الطلاب بشكل آلي ودقيق.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- سجل التايم لاين -->
+        <section class="timeline-section">
+            <h2 class="section-title">سجل العمليات الأخيرة</h2>
+            <div class="timeline-container">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>تحديث واجهة النظام</h4>
+                        <p>تم تطبيق واجهة الاستخدام المرعبة بجميع أشكالها وتأثيراتها البصرية بنجاح تام.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>تصفير البيانات</h4>
+                        <p>تم تصفير جميع الإحصائيات والأرقام والإشعارات لبدء دورة عمل جديدة خالية من الأخطاء.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- الفوتر مع إضافة شركة Kader -->
+    <footer>
+        <div class="dev-badge">
+            تم التطوير والبرمجة بواسطة المبدعين: <br>
+            <span class="dev-names">Amr Hamada & Ahmed Khaled</span>
+            <!-- تم إضافة شركة Kader هنا كما طلبت -->
+            <span class="company-name">شركة Kader</span>
+        </div>
+        <p class="copyright-text">
+            © 2026 جميع الحقوق محفوظة لنظام السنتر الذكي - الإصدار الاحترافي المرعب
+        </p>
+    </footer>
+
+    <!-- 
+    =====================================================================================================
+    [6] الجافاسكريبت (JavaScript) - المنطق والعمليات الديناميكية
+    =====================================================================================================
+    -->
+    <script>
+        /**
+         * الدالة المسؤولة عن تحميل الإعدادات (الألوان، الشعارات، العناوين)
+         * تستمد البيانات من المتصفح (التي يحفظها الأدمن) وتطبقها فوراً
+         */
+        function loadSettings() {
+            // جلب روابط الشعارات
+            const savedFavicon = localStorage.getItem('site_favicon');
+            const savedTopLogo = localStorage.getItem('site_top_logo');
+            const savedHeroLogo = localStorage.getItem('site_hero_logo');
+            
+            // جلب البيانات النصية
+            const savedPageTitle = localStorage.getItem('site_title');
+            const savedSystemName = localStorage.getItem('site_name');
+            
+            // جلب الألوان الديناميكية
+            const savedPrimaryColor = localStorage.getItem('site_primary_color');
+            const savedSecondaryColor = localStorage.getItem('site_secondary_color');
+            
+            // تطبيق الشعارات
+            if(savedFavicon) document.getElementById('dynamic-favicon').href = savedFavicon;
+            if(savedTopLogo) document.getElementById('nav-logo').src = savedTopLogo;
+            if(savedHeroLogo) document.getElementById('hero-logo').src = savedHeroLogo;
+            
+            // تطبيق النصوص
+            if(savedPageTitle) document.title = savedPageTitle;
+            if(savedSystemName) document.getElementById('system-name').innerText = savedSystemName;
+            
+            // تطبيق الألوان على جذع المستند (Root Variables)
+            if(savedPrimaryColor) {
+                document.documentElement.style.setProperty('--primary', savedPrimaryColor);
+            }
+            if(savedSecondaryColor) {
+                document.documentElement.style.setProperty('--secondary', savedSecondaryColor);
+            }
+        }
+        
+        // تشغيل الدالة فور تحميل الصفحة
+        loadSettings();
+
+        /**
+         * برمجة زر التكبير والتصغير (Fullscreen Toggle)
+         * يقوم بتكبير الشاشة، وتغيير الأيقونة بناءً على حالة الشاشة
+         */
+        function toggleFullScreen() {
+            const fsIcon = document.getElementById('fs-icon');
+            
+            if (!document.fullscreenElement) {
+                // إذا لم تكن الشاشة مكبرة، قم بتكبيرها
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error("Error attempting to enable full-screen mode:", err.message);
+                });
+                // تغيير الأيقونة لتصغير
+                fsIcon.classList.remove('fa-expand');
+                fsIcon.classList.add('fa-compress');
+            } else {
+                // إذا كانت الشاشة مكبرة، قم بالخروج
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    // إعادة الأيقونة لتكبير
+                    fsIcon.classList.remove('fa-compress');
+                    fsIcon.classList.add('fa-expand');
+                }
+            }
+        }
+
+        /**
+         * برمجة صندوق الإشعارات
+         */
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notifDropdown');
+            dropdown.classList.toggle('show');
+            
+            if(dropdown.classList.contains('show')) {
+                document.getElementById('notif-badge').style.display = 'none';
+                document.getElementById('notif-badge').innerText = '0';
+            }
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('#notifBtn') && !event.target.closest('#notifDropdown')) {
+                document.getElementById('notifDropdown').classList.remove('show');
+            }
+        }
+
+        /**
+         * دالة رسم الإشعارات من الذاكرة
+         */
+        function renderNotifications() {
+            const notifList = document.getElementById('notif-list');
+            let notifications = JSON.parse(localStorage.getItem('live_notifications') || '[]');
+            
+            if (notifications.length === 0) {
+                notifList.innerHTML = `
+                    <div class="empty-notif" id="empty-msg">
+                        <i class="fas fa-check-circle" style="font-size: 35px; color: var(--success); margin-bottom: 15px; display: block;"></i>
+                        لا توجد إشعارات حالياً
+                    </div>`;
+                return;
+            }
+
+            notifList.innerHTML = '';
+            notifications.forEach(n => {
+                notifList.innerHTML += `
+                    <div class="notif-item">
+                        <div class="notif-icon"><i class="fas fa-bell"></i></div>
+                        <div class="notif-text">
+                            <h4>${n.title}</h4>
+                            <p>${n.body}</p>
+                            <span class="notif-time"><i class="far fa-clock"></i> ${n.time}</span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        /**
+         * المستمع اللحظي للأحداث القادمة من لوحة الأدمن المخفية
+         */
+        window.addEventListener('storage', (e) => {
+            // في حال تم إرسال إشعار
+            if (e.key === 'live_notifications') {
+                renderNotifications();
+                let count = JSON.parse(localStorage.getItem('live_notifications') || '[]').length;
+                const dropdown = document.getElementById('notifDropdown');
+                
+                if(count > 0 && !dropdown.classList.contains('show')){
+                    const badge = document.getElementById('notif-badge');
+                    badge.innerText = count;
+                    badge.style.display = 'flex';
+                    
+                    const notifBtn = document.getElementById('notifBtn');
+                    notifBtn.style.animation = 'pulse-red 0.5s 3';
+                    setTimeout(() => { notifBtn.style.animation = ''; }, 1500);
+                }
+            }
+            
+            // في حال تم تغيير أي من الإعدادات أو الألوان اللحظية
+            if (
+                e.key === 'site_favicon' || 
+                e.key === 'site_top_logo' || 
+                e.key === 'site_hero_logo' ||
+                e.key === 'site_title' || 
+                e.key === 'site_name' ||
+                e.key === 'site_primary_color' ||
+                e.key === 'site_secondary_color'
+            ) {
+                loadSettings();
+            }
+        });
+        
+        // تشغيل الرسم المبدئي للإشعارات
+        renderNotifications();
+
+        /**
+         * دالة تشغيل الساعة الرقمية بشكل حي ومستمر
+         */
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('ar-EG', { hour12: true });
+        }
+        setInterval(updateClock, 1000); 
+        updateClock(); 
+
+        /**
+         * ======================================================================================================
+         * [7] المحرك الفيزيائي الثلاثي الأبعاد لخلفية العملات المتطايرة (Particle Canvas Engine)
+         * ======================================================================================================
+         */
+        const canvas = document.getElementById('coinCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let coins = []; 
+
+        // ضبط الشاشة
+        function resize() { 
+            width = canvas.width = window.innerWidth; 
+            height = canvas.height = window.innerHeight; 
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // فئة العملة (Coin Class) لبرمجة سلوك كل عملة
+        class Coin {
+            constructor() { 
+                this.reset(true); 
+            }
+            
+            // خصائص العملة (مكان، سرعة سقوط، دوران 3D)
+            reset(initial = false) {
+                this.x = Math.random() * width;
+                this.y = initial ? Math.random() * height : -50;
+                this.z = Math.random() * 0.6 + 0.4; 
+                this.speedY = (Math.random() * 2 + 1) * this.z; 
+                this.speedX = (Math.random() - 0.5); 
+                this.radius = 15 * this.z; 
+                this.angle = Math.random() * Math.PI * 2; 
+                this.spinSpeed = (Math.random() - 0.5) * 0.1; 
+            }
+            
+            // تحديث الإحداثيات كل فريم
+            update() {
+                this.y += this.speedY; 
+                this.x += this.speedX; 
+                this.angle += this.spinSpeed;
+                
+                if (this.y > height + 50) this.reset();
+            }
+            
+            // رسم العملة بتأثير الإضاءة المعدنية (Gradient) والدوران
+            draw() {
+                ctx.save(); 
+                ctx.translate(this.x, this.y); 
+                
+                // تأثير البعد الثالث عن طريق تصغير الـ ScaleX بناءً على الزاوية
+                ctx.scale(Math.cos(this.angle), 1);
+                
+                ctx.beginPath(); 
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                
+                // إضافة اللون الذهبي
+                const grd = ctx.createLinearGradient(-this.radius, -this.radius, this.radius, this.radius);
+                grd.addColorStop(0, `rgba(255, 215, 0, ${this.z})`);
+                grd.addColorStop(1, `rgba(184, 134, 11, ${this.z})`);
+                
+                ctx.fillStyle = grd; 
+                ctx.fill();
+                
+                // حافة العملة
+                ctx.lineWidth = 2 * this.z; 
+                ctx.strokeStyle = `rgba(218, 165, 32, ${this.z})`; 
+                ctx.stroke();
+                
+                // شعار الدولار في المنتصف إذا كانت العملة غير ملتفة
+                if (Math.abs(Math.cos(this.angle)) > 0.3) {
+                    ctx.fillStyle = `rgba(139, 101, 8, ${this.z})`;
+                    ctx.font = `bold ${12 * this.z}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('$', 0, 0);
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        // بناء 100 عملة في الخلفية
+        for (let i = 0; i < 100; i++) {
+            coins.push(new Coin());
+        }
+        
+        // دالة تحريك الأنيميشن بـ 60 إطار في الثانية (60 FPS)
+        function animateCoins() {
+            ctx.clearRect(0, 0, width, height); 
+            
+            coins.forEach(c => { 
+                c.update(); 
+                c.draw(); 
+            });
+            
+            requestAnimationFrame(animateCoins);
+        }
+        
+        // بدء محرك العملات
+        animateCoins();
+    </script>
+</body>
+</html>
